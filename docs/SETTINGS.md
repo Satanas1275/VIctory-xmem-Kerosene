@@ -151,6 +151,20 @@ Listed in the menu under Performance.
 | `VICTORY_SWEEP_SETTLE=1` | With submissions sent ahead, the once-a-second sweep (idle shadow windows, staging buffers, host copies, pool blocks) waits for the card to drain every 1.5 s, as before. Off by default: the sweep runs behind flights, as all it frees is retired or held by no list |
 | `VICTORY_LONG_FRAMES=<n>` | How many frames of 50 ms or more get a "long frame" line (50,000 by default; was 5,000) |
 
+### Mods
+
+The script hook and the plugins of the mods folder, as a VIctory install on
+Windows loads them: `ViceHook.dll` if it is there (it loads the `.asi` plugins
+beside it itself), else every `.asi`. They are mapped once the title draws its
+first frame. Kerosene is installed with `./kerosene.sh` (see
+[Mods](../README.md#mods-kerosene)).
+
+| Setting | Default | Values | Effect |
+|---|---|---|---|
+| `VICTORY_MODS` | unset (on) | 0, 1 | `0`: no mods loaded |
+| `VICTORY_MODS_DIR` | unset | a folder | Another folder than `%LOCALAPPDATA%\victory\mods` (inside the prefix here) |
+| `VICTORY_MODS_WAIT_MS` | `120000` | milliseconds | How long to wait for the title's first frame before loading the mods anyway; `0` loads them at once |
+
 ### Runtime-only settings
 
 These are not in `run.conf.default`, apart from `VICTORY_MENU=0`, which is

@@ -191,6 +191,48 @@ A controller works, as does the keyboard while the window has focus.
 mouse-lock keys, DualSense/DualShock details and controller settings are in
 [docs/CONTROLS.md](docs/CONTROLS.md).
 
+## Mods (Kerosene)
+
+`victory.exe` loads the script hook and the plugins of the mods folder a
+VIctory install on Windows uses, `%LOCALAPPDATA%\victory\mods`, so a mod built
+for VIctory runs here unchanged. Inside the Wine prefix that is
+`local/prefix/drive_c/users/<you>/AppData/Local/victory/mods`;
+`./kerosene.sh --list` prints it.
+
+[Kerosene](https://github.com/ACDevkit/Kerosene), the story-mode menu, installs
+from its own release zip (the **-victory-darner** one; the `-larp` zip is laid
+out for larp and does not fit this folder):
+
+```sh
+./kerosene.sh Kerosene-0.9.1-alpha-victory-darner.zip
+./run.sh play
+```
+
+The zip's `mods` folder holds `ViceHook.dll` (the script hook), `Kerosene.asi`
+and its `Kerosene` data folder; keep them together. In game, Kerosene says it is
+ready and **F7** opens the menu. `./kerosene.sh --remove` takes it out again,
+and `VICTORY_MODS=0` in `run.conf` turns mods off for a run.
+
+`ViceHook.dll` finds the title by the name of the image it is mapped as
+(`victory-image-<hash>.dll`) and hooks its script tick, so it needs no help
+from the launcher. `ViceHook.log` sits in the mods folder; it names the game
+build it found and every plugin it loaded.
+
+Its overlay draws through Direct2D, which needs a Direct3D 10 device, and
+Wine's `d2d1` builds that one on `d3d10core`. `setup.sh` therefore installs
+DXVK's `d3d10core.dll` and `d3d11.dll` beside its `dxgi.dll`, and `run.sh`
+marks them native: the `dxgi.dll` of Wine itself cannot load under Proton (its
+`wined3d` wants `libvkd3d-1.dll`), and DXVK's `dxgi` has no
+`DXGID3D10CreateDevice`. Without those two files the game stops as soon as a
+mod draws, with `unimplemented function dxgi.dll.DXGID3D10CreateDevice`.
+
+Its text is written in "Segoe UI", named in `ViceHook.dll`'s code, and Wine's
+DirectWrite has no such family: the panel came up with nothing written in it,
+though Direct2D was drawing. `run.sh` maps the name once, in
+`HKCU\Software\Wine\Fonts\Replacements`, to the first family the PC has
+(`Liberation Sans`, `Noto Sans`, `DejaVu Sans`); a real Segoe UI, or a mapping
+already set, is left alone.
+
 ## Benchmark
 
 ```sh

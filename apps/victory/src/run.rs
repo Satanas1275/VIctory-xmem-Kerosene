@@ -87,7 +87,10 @@ pub fn run(
     // workers, probes): their Vulkan devices have no swapchain (lsfg-vk 1.0 refuses those) and the layer
     // would change their native pipeline key (`native_id`). This process's own Unix environment, which the
     // Vulkan loader and the layer read, is left as it was.
-    if ["LSFGVK_PROFILE", "LSFG_PROCESS"].iter().any(|k| std::env::var_os(k).is_some()) {
+    if ["LSFGVK_PROFILE", "LSFG_PROCESS"]
+        .iter()
+        .any(|k| std::env::var_os(k).is_some())
+    {
         // SAFETY: the first thing `run` does, before any thread of ours is started.
         unsafe {
             std::env::set_var("DISABLE_LSFGVK", "1");
@@ -258,7 +261,9 @@ pub fn run(
     {
         // SAFETY: no title code has run yet.
         unsafe { std::env::set_var("VICTORY_UPSCALER", "6") };
-        println!("series s       upscaler: the title's own (6); the console's FidelityFX is refused on the host");
+        println!(
+            "series s       upscaler: the title's own (6); the console's FidelityFX is refused on the host"
+        );
     }
     let dlls = victory_loader::load_title_dlls(image.info(), title_dir, &images, &wanted)?;
     for (name, dll) in &dlls {
@@ -473,6 +478,9 @@ pub fn run(
     victory_hle::runtime::set_title_dll_loader(Box::new(move |file| {
         late.load(file, show).map_err(|e| format!("{e:#}"))
     }));
+    // The mods folder (VICTORY_MODS, VICTORY_MODS_DIR): the script hook and
+    // the plugins on it, mapped once the title draws its first frame.
+    crate::mods::start();
     // SAFETY: imports are bound; from here on we run title code.
     let main = unsafe { Arc::new(image).spawn_main(dlls)? };
     let code = main

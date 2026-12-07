@@ -100,7 +100,30 @@ case "$preset" in
   *) echo "warning: unknown preset '$preset' (potato, low, medium, high, ultra)" >&2;;
 esac
 mkdir -p "$state/cache" "$state/data" "$state/run" "$state/mesa-cache" "$state/vkd3d-cache"
-export WINEDLLOVERRIDES='mmdevapi=b;d3d12,d3d12core,dxgi=n;d3dcompiler_47=n,b;winemenubuilder.exe=d'
+# ViceHook names "Segoe UI" in code for the text of its overlay. Wine's
+# DirectWrite has no such family, and for a name it cannot find it draws no
+# glyphs at all: the menu showed its panel with nothing written in it. It reads
+# Software\Wine\Fonts\Replacements, so point the name at a family the PC has.
+# Set once: a real Segoe UI, or a mapping already there, is left alone.
+fonts_known() {
+  if command -v fc-match >/dev/null; then
+    fc-match -f '%{family}\n' "$1" 2>/dev/null | tr ',' '\n' | grep -qxF -- "$1"
+  else
+    grep -qF "\"$1 (TrueType)\"" "$WINEPREFIX/system.reg"
+  fi
+}
+if [ -f "$WINEPREFIX/system.reg" ] && ! grep -qF '"Segoe UI (TrueType)"' "$WINEPREFIX/system.reg" \
+   && ! grep -qF '"Segoe UI"=' "$WINEPREFIX/user.reg" 2>/dev/null; then
+  for family in "Liberation Sans" "Noto Sans" "DejaVu Sans"; do
+    if fonts_known "$family" && "$WINE_BIN" reg add 'HKCU\Software\Wine\Fonts\Replacements' \
+        /v 'Segoe UI' /d "$family" /f >/dev/null 2>&1; then
+      "$WINESERVER_BIN" -w 2>/dev/null
+      echo "fonts: Segoe UI (the overlay's text) is drawn with $family"
+      break
+    fi
+  done
+fi
+export WINEDLLOVERRIDES='mmdevapi=b;d3d12,d3d12core,dxgi=n;d3d10core,d3d11=n;d3dcompiler_47=n,b;winemenubuilder.exe=d'
 # Word of a pad plugged in during play comes from udev by a socket, which does
 # not reach the network namespace below: SDL is to watch /dev/input instead.
 export SDL_JOYSTICK_DISABLE_UDEV=1

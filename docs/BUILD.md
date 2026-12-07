@@ -55,7 +55,9 @@ It fetches and builds:
 - vkd3d-proton commit `71cae091b06571e51446cf2a937f0b04c237c04d`
 - xwin `0.10.0`
 - DXC `1.9.2609` (`dxc_2026_09_29`)
-- DXVK `3.1.1` (`dxgi.dll`)
+- DXVK `3.1.1` (`dxgi.dll`, `d3d10core.dll`, `d3d11.dll`): `dxgi` for the
+  title's PC-side DLLs, `d3d10core`/`d3d11` for the Direct3D 10 device under
+  Wine's `d2d1`, which ViceHook's overlay draws on (see README, Mods)
 - `d3dcompiler_47.dll` from fxc2
 - FSR 4 SDK `2.4.0`; driver `amdxcffx64 v4.1.1`
 - Wine source and a patched Wine server, unless Proton is used

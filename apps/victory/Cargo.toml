@@ -21,6 +21,11 @@ clap.workspace = true
 walkdir.workspace = true
 tracing.workspace = true
 
+# Loading the mods folder (mods.rs): the script hook and plugins are native
+# Windows DLLs, mapped by the OS loader.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_LibraryLoader"] }
+
 [dev-dependencies]
 tempfile.workspace = true
 

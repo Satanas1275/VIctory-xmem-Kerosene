@@ -418,3 +418,9 @@ VICTORY_LONG_FRAMES=50000
 # choices: full|compact|fps|off
 # label: Performance panel (F3)
 VICTORY_PANEL=full
+
+# The script hook and plugins in %LOCALAPPDATA%\victory\mods (Kerosene and
+# the other VIctory mods). 0: none loaded. See ./kerosene.sh.
+# choices: 0|1
+# label: Mods (Kerosene)
+VICTORY_MODS=
