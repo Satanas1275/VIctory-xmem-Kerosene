@@ -77,6 +77,11 @@ pub fn candidates(dir: &Path) -> Vec<PathBuf> {
     }
 }
 
+/// Nothing to map off Windows: the plugins are native DLLs, and the loader
+/// under the title is this process's own.
+#[cfg(not(windows))]
+pub fn start() {}
+
 /// Loads the mods `dir` holds, once the title is running (see `run`).
 #[cfg(windows)]
 pub fn start() {

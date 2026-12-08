@@ -20,6 +20,9 @@ const MAX_ENCODED_RUN: usize = 512;
 const ALLOWED_EXTENSIONS: &[&str] = &[
     "rs", "toml", "md", "txt", "lock", "yml", "yaml", "json", "hlsl", "hlsli", "ps1", "cmd", "sh",
     "patch", "html", "conf", "default", "c", "py",
+    // Plain-text companions that carry no asset: a template config, an empty
+    // directory marker, and the corrections log.
+    "example", "gitkeep", "tsv",
 ];
 const ALLOWED_NAMES: &[&str] = &[
     ".gitignore",
@@ -33,10 +36,16 @@ const ALLOWED_NAMES: &[&str] = &[
 ];
 
 /// Paths explicitly exempted, with a reason. Keep this empty if at all possible.
-const EXCEPTIONS: &[(&str, &str)] = &[(
-    "crates/victory-formats/src/bcpack-tables.bin",
-    "the BCPack format's constant tables: nothing decodes without them and they cannot be derived (owner's decision, 2026-11-23)",
-)];
+const EXCEPTIONS: &[(&str, &str)] = &[
+    (
+        "crates/victory-formats/src/bcpack-tables.bin",
+        "the BCPack format's constant tables: nothing decodes without them and they cannot be derived (owner's decision, 2026-11-23)",
+    ),
+    (
+        "docs/brand/readme-banner.svg",
+        "the README's banner: GitHub shows an image only from a file with an image's extension, and this one is text, an SVG that docs/brand/source/gen.py writes (owner's decision, 2026-12-06)",
+    ),
+];
 
 /// Signatures of formats that must never be committed.
 const FORBIDDEN_MAGIC: &[(&[u8], &str)] = &[
